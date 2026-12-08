@@ -37,7 +37,7 @@ CLAUDE = CLAUDE_WIN if os.path.exists(CLAUDE_WIN) else (shutil.which("claude") o
 ADS_ENV = os.environ.get("ADS_ENV", ADS_ENV_WIN)
 DEFAULT_TIMEOUT_S = 45 * 60
 
-# Must match MAX_MODEL_LEN in lab_server/cluster/vllm.env and the limits in opencode.json.
+# Must match MAX_MODEL_LEN in vllm.env (neuropoly/vllm-server) and the limits in opencode.json.
 CLAUDE_WINDOW_ENV = {
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "131072",
     "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "131072",
@@ -46,7 +46,7 @@ CLAUDE_WINDOW_ENV = {
 
 # Ports of tassan-tunnel.ps1 on the laptop side.
 BACKENDS = {
-    # TASSAN_MODEL: the SERVED_NAME in lab_server/cluster/vllm.env (default: the 80B coder)
+    # TASSAN_MODEL: the SERVED_NAME in vllm.env (neuropoly/vllm-server) (default: the 80B coder)
     "vllm": {"base": "http://127.0.0.1:8001", "model": os.environ.get("TASSAN_MODEL", "qwen3-coder-next"),
              "opencode": "tassan/" + os.environ.get("TASSAN_MODEL", "qwen3-coder-next")},
     "ollama": {"base": "http://127.0.0.1:11435", "model": "qwen3-coder-next-cc",

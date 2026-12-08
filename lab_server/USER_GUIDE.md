@@ -24,21 +24,20 @@ your laptop                                            tassan
 ## What you need
 
 - The **Polytechnique VPN**, and a **login on tassan** (the one you use for training jobs, e.g. `you@ge.polymtl.ca`).
-- **The lab key** (ask Youssef; he sends it privately).
+- **The lab key**: nothing to ask for, it is on tassan (`/opt/vllm/vllm.key`, readable by lab members) and the installer fetches it.
 - On your laptop: `git`, and on macOS / Linux `python3` and `curl` (already there on macOS); on Windows, PowerShell.
 
 ## Installation on macOs
 
-With the VPN on, paste this in a terminal and answer its questions (your tassan login, the lab key, your tassan password once):
+With the VPN on, paste this in a terminal and answer its questions (your tassan login, your tassan password once):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/yolaatar/benchmark-local-llm/main/lab_server/client/install-mac.sh | bash
 ```
 
-It installs the scripts and Claude Code, sets up the tunnel so it needs no password, adds the `claude-lab` / `opencode-lab` shortcuts and runs a check. Then, in a new terminal, from any project: `claude-lab`. It opens the tunnel by itself and closes it when you quit, so on a Mac you can skip the rest of this setup and step 2 of "Every time". Running the installer again is safe (it updates the scripts).
+It installs the scripts and Claude Code, sets up the tunnel so it needs no password, adds the `claude-lab` / `opencode-lab` shortcuts and runs a check. Then, in a new terminal, from any project: `claude-lab`. It opens the tunnel by itself and closes it when you quit, so on a Mac you can skip the rest of this setup and step 2 of "Every time". Running the installer again is safe (it updates the scripts, and the key if it changed).
 
-When asked for the key, do the following:
-XXX
+The installer fetches the lab key from tassan by itself ("Lab key fetched from tassan"). It only asks you to paste it if it can't reach tassan (VPN off).
 
 When asked "Also install OpenCode, the open-source agent? [y/N]", say N (we recommend ClaudeCode).
 
@@ -55,18 +54,20 @@ The scripts you need are in `~/benchmark-local-llm/lab_server/client/`. Later, `
 
 ### 2. Save the lab key
 
-Save it once in a file in your home folder; every script reads it from there. Replace `PASTE-THE-KEY-HERE` with the key you received (it starts with `lab-`), keep the quotes:
+Copy it once from tassan into a file in your home folder; every script reads it from there. With the VPN on, replace `you@ge.polymtl.ca` with your tassan login:
 
 - Linux:
   ```bash
-  (umask 077; printf '%s' 'PASTE-THE-KEY-HERE' > ~/.tassan_vllm_key)
-  cat ~/.tassan_vllm_key        # check: prints the key, nothing else
+  (umask 077; ssh -l you@ge.polymtl.ca tassan.neuro.polymtl.ca cat /opt/vllm/vllm.key > ~/.tassan_vllm_key)
+  cat ~/.tassan_vllm_key        # check: prints the key (it starts with lab-), nothing else
   ```
 - Windows (PowerShell):
   ```powershell
-  Set-Content -NoNewline "$HOME\.tassan_vllm_key" 'PASTE-THE-KEY-HERE'
+  ssh -l you@ge.polymtl.ca tassan.neuro.polymtl.ca cat /opt/vllm/vllm.key | Set-Content -NoNewline "$HOME\.tassan_vllm_key"
   Get-Content "$HOME\.tassan_vllm_key"
   ```
+
+If the key ever changes, run the same command again.
 
 The file stays on your laptop. Never commit it, paste it in a chat channel, or share it in a screenshot.
 
@@ -232,20 +233,21 @@ print(r.choices[0].message.content)
 - Several people can use it at the same time. In our tests, with 8 simultaneous users, each one kept about 90% of their writing speed and the first word arrived within 2 seconds. With 3 agents working on real tasks at once, each task took about twice as long as alone (up to 5x for one of them), with the same quality of result.
 - A longer wait than usual before the first word usually means others are using it, not that it's broken.
 - The server runs on GPU 1 only. Don't start your own jobs on that card while the server is up; it reserves most of its memory.
+- Any lab member can start, stop or check it from tassan: `vllm-server status`, `vllm-server start`, `vllm-server stop` (it refuses while someone's request is running; `--force` to stop anyway). If you need GPU 1 for something else, check `vllm-server status` first. Details: [neuropoly/vllm-server](https://github.com/neuropoly/vllm-server#commands).
 
 ## Troubleshooting
 
 | What you see | What it means | What to do |
 |---|---|---|
-| `No answer on http://127.0.0.1:8001` | the tunnel is closed, the VPN is off, or the server is stopped | check the VPN, reopen the tunnel; if it still fails, tell Youssef |
-| `No lab key` | the key file is missing on your laptop | redo setup step 2 (the file is `~/.tassan_vllm_key` on your laptop, not on tassan) |
-| `401 Unauthorized` | the key is wrong (extra space, quotes, old key) | redo setup step 2 with the exact key |
+| `No answer on http://127.0.0.1:8001`, or `the server on tassan does not answer` | the tunnel is closed, the VPN is off, or the server is stopped | check the VPN, reopen the tunnel; if the server is stopped, start it: `ssh -l you@ge.polymtl.ca tassan.neuro.polymtl.ca vllm-server start` (about a minute) |
+| `No lab key` | the key file is missing on your laptop | run the installer again, or redo setup step 2 (the file is `~/.tassan_vllm_key` on your laptop) |
+| `401 Unauthorized`, or `refused the lab key` | the key on your laptop is wrong or old | run the installer again, or redo setup step 2: it copies the current key from tassan |
 | The tunnel asks for a password and refuses it | wrong tassan login, or the VPN is off | use your tassan login (`you@ge.polymtl.ca`) and its password |
 | The tunnel says `Address already in use` | a tunnel is already open (maybe in another window) | use that one, or close it first |
 | `permission denied` when running a `.sh` script | the script lost its executable bit | `chmod +x ~/benchmark-local-llm/lab_server/client/*.sh` |
 | Claude Code asks you to log in | it was started as plain `claude`, not with the launcher | use `claude-lab` (or `claude-tassan.sh`) |
 | `400 ... maximum context length` | the agent was started without the lab launcher or settings | use the launcher, or the variables in "Setting it up by hand" |
 | The agent answers in text but never edits files | the model didn't make a tool call | run `tassan-check`; if it shows no tool call, tell Youssef |
-| `API Error: 400 ... 'document'` after reading a PDF | the server's PDF converter is off | tell Youssef. Meanwhile the session is stuck: go back to before the PDF (Esc twice, or `/rewind`) or start over with `/clear` |
-| `Note: no web search this session` | the search service on tassan is off, or your tunnel was opened by hand with an old script (no port 8002) | close the tunnel and let the launcher open it; if it lasts, tell Youssef |
+| `API Error: 400 ... 'document'` after reading a PDF | the server's PDF converter is off | on tassan, `vllm-server status` shows it; `vllm-server stop` then `vllm-server start` brings it back. Meanwhile the session is stuck: go back to before the PDF (Esc twice, or `/rewind`) or start over with `/clear` |
+| `Note: no web search this session` | the search service on tassan is off, or your tunnel was opened by hand with an old script (no port 8002) | close the tunnel and let the launcher open it; if it lasts, on tassan: `vllm-server search start` |
 | Very slow, even for short answers | many people are using it, or a long task is running | wait, or try again later |

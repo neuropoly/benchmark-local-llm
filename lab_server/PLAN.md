@@ -1,5 +1,7 @@
 # Runbook: lab coding assistant on tassan
 
+> **Note (December 2026):** the server scripts below (`cluster/`, `deploy-tassan.ps1`) moved to [neuropoly/vllm-server](https://github.com/neuropoly/vllm-server) and are deployed under `/opt/vllm` by the NeuroPoly admins. This page is the history of how the setup was built; the old scripts are in the git history (commit `e98b671`).
+
 Goal: a coding model on one tassan card that lab members use from OpenCode or Claude Code, several at once.
 Context and rationale: `../LAB_BRIEF.md`. Each phase ends with a checkpoint; don't start the next one until it passes.
 

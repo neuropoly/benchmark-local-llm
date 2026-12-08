@@ -7,10 +7,10 @@
 if ($Backend -eq 'ollama') {
     $base = 'http://127.0.0.1:11435'; $token = 'ollama'; $window = 65536
 } else {
-    $base = 'http://127.0.0.1:8001'; $window = 131072   # = MAX_MODEL_LEN in lab_server/cluster/vllm.env
+    $base = 'http://127.0.0.1:8001'; $window = 131072   # = MAX_MODEL_LEN in vllm.env of neuropoly/vllm-server
     $keyFile = Join-Path $HOME '.tassan_vllm_key'
     $token = if ($env:TASSAN_VLLM_KEY) { $env:TASSAN_VLLM_KEY } elseif (Test-Path $keyFile) { (Get-Content $keyFile -Raw).Trim() }
-    if (-not $token) { throw "No lab key: save it once with  Set-Content -NoNewline $keyFile '<key>'" }
+    if (-not $token) { throw "No lab key: fetch it once with  ssh -l you@ge.polymtl.ca tassan.neuro.polymtl.ca cat /opt/vllm/vllm.key | Set-Content -NoNewline $keyFile" }
 }
 try { $served = Invoke-RestMethod "$base/v1/models" -Headers @{ Authorization = "Bearer $token" } -TimeoutSec 10 }
 catch { throw "No answer on $base. Is tassan-tunnel.ps1 running (and the VPN on)? Is the server up on tassan? ($($_.Exception.Message))" }

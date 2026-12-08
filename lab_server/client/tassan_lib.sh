@@ -13,7 +13,7 @@
 TASSAN_HOST=${TASSAN_HOST:-tassan.neuro.polymtl.ca}
 run_dir=$HOME/.tassan/run
 ctl=$run_dir/tunnel.sock   # control socket of the background tunnel (ssh -M)
-mcp_port=8002              # web search MCP, same port both sides (SEARCH_MCP_PORT in lab_server/cluster/vllm.env)
+mcp_port=8002              # web search MCP, same port both sides (SEARCH_MCP_PORT in vllm.env of neuropoly/vllm-server)
 
 tassan_tunnel_alive() { [ -e "$ctl" ] && ssh -S "$ctl" -O check "$TASSAN_HOST" 2>/dev/null; }
 
@@ -76,9 +76,9 @@ tassan_session_end() {
 if [ "${TASSAN_BACKEND:-vllm}" = ollama ]; then
     base=http://127.0.0.1:11435; token=ollama; window=65536
 else
-    base=http://127.0.0.1:8001; window=131072   # = MAX_MODEL_LEN in lab_server/cluster/vllm.env
+    base=http://127.0.0.1:8001; window=131072   # = MAX_MODEL_LEN in vllm.env of neuropoly/vllm-server
     token=${TASSAN_VLLM_KEY:-$(cat "$HOME/.tassan_vllm_key" 2>/dev/null || true)}
-    [ -n "$token" ] || { echo "No lab key: run install-mac.sh again, or save it with  (umask 077; printf '%s' '<key>' > ~/.tassan_vllm_key)"; exit 1; }
+    [ -n "$token" ] || { echo "No lab key: run install-mac.sh again (it fetches it), or:  ssh -l $TASSAN_USER $TASSAN_HOST cat /opt/vllm/vllm.key > ~/.tassan_vllm_key"; exit 1; }
 fi
 
 tassan_session_start
@@ -87,11 +87,11 @@ port_listening() { python3 -c 'import socket,sys; socket.create_connection(("127
 port_listening || tassan_tunnel_open
 tassan_models() { curl -s --max-time 10 -w '\n%{http_code}' -H "Authorization: Bearer $token" "$base/v1/models"; }
 rc=0; resp=$(tassan_models) || rc=$?
-[ "$rc" = 0 ] || { echo "The tunnel is open but the server on tassan does not answer (stopped or restarting?). Tell Youssef if it lasts."; exit 1; }
+[ "$rc" = 0 ] || { echo "The tunnel is open but the server on tassan does not answer (stopped or restarting?). Start it:  ssh -l $TASSAN_USER $TASSAN_HOST vllm-server start"; exit 1; }
 code=$(printf '%s\n' "$resp" | tail -n 1); models=$(printf '%s\n' "$resp" | sed '$d')
 case $code in
     200) ;;
-    401|403) echo "The server refused the lab key: check ~/.tassan_vllm_key (the exact key, no spaces or quotes)."; exit 1 ;;
+    401|403) echo "The server refused the lab key (changed?): run install-mac.sh again, or  ssh -l $TASSAN_USER $TASSAN_HOST cat /opt/vllm/vllm.key > ~/.tassan_vllm_key"; exit 1 ;;
     *) echo "Unexpected answer from the server (HTTP $code). Tell Youssef if it lasts."; exit 1 ;;
 esac
 model=${TASSAN_MODEL:-$(printf '%s' "$models" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"][0]["id"])')}

@@ -8,7 +8,7 @@ Prompts and code stay inside Polytechnique's network, and there is no per-use co
 
 Read **[`lab_server/USER_GUIDE.md`](lab_server/USER_GUIDE.md)**. In short:
 
-1. You need the Polytechnique VPN, a tassan login, and the lab key (ask Youssef, privately).
+1. You need the Polytechnique VPN and a tassan login. The lab key is on tassan; the installer fetches it.
 2. Open an SSH tunnel to tassan with `lab_server/client/tassan-tunnel.sh` (or `.ps1` on Windows).
 3. Start an agent in your project with `lab_server/client/claude-tassan.sh` or `opencode-tassan.sh`.
 
@@ -16,7 +16,7 @@ The guide also shows how to call the model directly from Python or curl (OpenAI-
 
 ## I run the server
 
-Read **[`lab_server/ADMIN_GUIDE.md`](lab_server/ADMIN_GUIDE.md)**: start, stop, status, changing the model, the key, troubleshooting. The server scripts are in `lab_server/cluster/`, their settings in `lab_server/cluster/vllm.env`.
+The server now lives in its own repo, **[neuropoly/vllm-server](https://github.com/neuropoly/vllm-server)**, deployed on tassan under `/opt/vllm` and run by a service account. Any lab member can start, stop and check it with `vllm-server` (on tassan); [`lab_server/ADMIN_GUIDE.md`](lab_server/ADMIN_GUIDE.md) sums up who does what.
 
 The full setup history (phases, decisions, what broke and why) is in [`lab_server/PLAN.md`](lab_server/PLAN.md).
 
