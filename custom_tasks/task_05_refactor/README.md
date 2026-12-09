@@ -32,7 +32,7 @@ Noter le verdict dans le JSON de résultat (`review.success` = true / false / "p
 ## Rejouer avec Claude Code (Sonnet / Opus)
 
 ```powershell
-cd benchmark-local-llm
+cd local-coding-agent
 .\.venv\Scripts\python.exe run_custom_tasks.py --prepare-manual claude-sonnet --tasks task_05_refactor
 cd work\task_05_refactor\claude-sonnet\repo
 claude --model sonnet        # ou: claude --model opus (et label claude-opus ci-dessus)
