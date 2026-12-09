@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # One-time setup of the lab coding assistant (tassan) on a Mac. Safe to run again: it keeps what is
 # already set up and redoes what is missing.
-#   curl -fsSL https://raw.githubusercontent.com/yolaatar/benchmark-local-llm/main/lab_server/client/install-mac.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/neuropoly/local-coding-agent/main/lab_server/client/install-mac.sh | bash
 # or from a clone:  bash lab_server/client/install-mac.sh
-# Does: the scripts in ~/benchmark-local-llm, your tassan login, Claude Code (OpenCode on request), an
+# Does: the scripts in ~/local-coding-agent, your tassan login, Claude Code (OpenCode on request), an
 # SSH key so the tunnel needs no password, the lab key (fetched from tassan), the claude-lab / opencode-lab shortcuts,
 # and a final check. Needs no admin rights. Written for the bash 3.2 that ships with macOS.
 set -euo pipefail
 
-REPO_URL=https://github.com/yolaatar/benchmark-local-llm.git
-DEST=${TASSAN_REPO_DIR:-$HOME/benchmark-local-llm}
+REPO_URL=https://github.com/neuropoly/local-coding-agent.git
+# The repo used to be called benchmark-local-llm: keep an existing clone there (the shortcuts point to it).
+if [ -n "${TASSAN_REPO_DIR:-}" ]; then DEST=$TASSAN_REPO_DIR
+elif [ -d "$HOME/benchmark-local-llm/.git" ]; then DEST=$HOME/benchmark-local-llm
+else DEST=$HOME/local-coding-agent; fi
 CLIENT=$DEST/lab_server/client
 CONF_DIR=$HOME/.tassan; CONF=$CONF_DIR/config
 KEY_FILE=$HOME/.tassan_vllm_key

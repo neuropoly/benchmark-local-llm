@@ -32,7 +32,7 @@ your laptop                                            tassan
 With the VPN on, paste this in a terminal and answer its questions (your tassan login, your tassan password once):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/yolaatar/benchmark-local-llm/main/lab_server/client/install-mac.sh | bash
+curl -fsSL https://raw.githubusercontent.com/neuropoly/local-coding-agent/main/lab_server/client/install-mac.sh | bash
 ```
 
 It installs the scripts and Claude Code, sets up the tunnel so it needs no password, adds the `claude-lab` / `opencode-lab` shortcuts and runs a check. Then, in a new terminal, from any project: `claude-lab`. It opens the tunnel by itself and closes it when you quit, so on a Mac you can skip the rest of this setup and step 2 of "Every time". Running the installer again is safe (it updates the scripts, and the key if it changed).
@@ -47,10 +47,10 @@ When asked "Also install OpenCode, the open-source agent? [y/N]", say N (we reco
 ### 1. Get the scripts
 
 ```bash
-git clone https://github.com/yolaatar/benchmark-local-llm.git ~/benchmark-local-llm
+git clone https://github.com/neuropoly/local-coding-agent.git ~/local-coding-agent
 ```
 
-The scripts you need are in `~/benchmark-local-llm/lab_server/client/`. Later, `git pull` in that folder gets updates.
+The scripts you need are in `~/local-coding-agent/lab_server/client/`. Later, `git pull` in that folder gets updates. (The repo used to be called `benchmark-local-llm`: if you cloned it before, your folder is `~/benchmark-local-llm`, use that path below.)
 
 ### 2. Save the lab key
 
@@ -91,10 +91,10 @@ So you can type `claude-lab` in any project instead of the full path. Add to `~/
 
 ```bash
 export TASSAN_USER=you@ge.polymtl.ca                       # your tassan login
-alias tassan-tunnel=~/benchmark-local-llm/lab_server/client/tassan-tunnel.sh
-alias tassan-check=~/benchmark-local-llm/lab_server/client/check-tassan.sh
-alias claude-lab=~/benchmark-local-llm/lab_server/client/claude-tassan.sh
-alias opencode-lab=~/benchmark-local-llm/lab_server/client/opencode-tassan.sh
+alias tassan-tunnel=~/local-coding-agent/lab_server/client/tassan-tunnel.sh
+alias tassan-check=~/local-coding-agent/lab_server/client/check-tassan.sh
+alias claude-lab=~/local-coding-agent/lab_server/client/claude-tassan.sh
+alias opencode-lab=~/local-coding-agent/lab_server/client/opencode-tassan.sh
 ```
 
 On Windows, run the scripts from the `client` folder as shown below, and if PowerShell refuses to run them, run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
@@ -169,7 +169,7 @@ For web search, forward port 8002 too (`-L 8002:127.0.0.1:8002` in the tunnel), 
 **OpenCode** uses the config file `lab_server/client/opencode.json` (the lab server as a provider named `tassan`, with its context limits). Point OpenCode to it and pick the model:
 
 ```bash
-export OPENCODE_CONFIG=~/benchmark-local-llm/lab_server/client/opencode.json
+export OPENCODE_CONFIG=~/local-coding-agent/lab_server/client/opencode.json
 export TASSAN_VLLM_KEY=$(cat ~/.tassan_vllm_key)
 opencode --model tassan/qwen3.6-27b
 ```
@@ -244,7 +244,7 @@ print(r.choices[0].message.content)
 | `401 Unauthorized`, or `refused the lab key` | the key on your laptop is wrong or old | run the installer again, or redo setup step 2: it copies the current key from tassan |
 | The tunnel asks for a password and refuses it | wrong tassan login, or the VPN is off | use your tassan login (`you@ge.polymtl.ca`) and its password |
 | The tunnel says `Address already in use` | a tunnel is already open (maybe in another window) | use that one, or close it first |
-| `permission denied` when running a `.sh` script | the script lost its executable bit | `chmod +x ~/benchmark-local-llm/lab_server/client/*.sh` |
+| `permission denied` when running a `.sh` script | the script lost its executable bit | `chmod +x ~/local-coding-agent/lab_server/client/*.sh` |
 | Claude Code asks you to log in | it was started as plain `claude`, not with the launcher | use `claude-lab` (or `claude-tassan.sh`) |
 | `400 ... maximum context length` | the agent was started without the lab launcher or settings | use the launcher, or the variables in "Setting it up by hand" |
 | The agent answers in text but never edits files | the model didn't make a tool call | run `tassan-check`; if it shows no tool call, tell Youssef |

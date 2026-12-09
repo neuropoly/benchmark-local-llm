@@ -6,7 +6,7 @@ Mis en place le 2026-09-18.
 ## TL;DR
 
 ```powershell
-cd benchmark-local-llm
+cd local-coding-agent
 .\run_all.ps1                 # VRAM + benchmark Aider (25 exos x 3 modèles) + tâches maison
 .\claude-local.ps1            # Claude Code sur qwen3.6 35B local (claude tout court = backend Anthropic normal)
 ```
@@ -79,7 +79,7 @@ Au moment des tests, seuls ~8 Go de RAM étaient libres (League of Legends, Riot
 ## 3. Arborescence
 
 ```
-benchmark-local-llm/
+local-coding-agent/
   NOTES.md                         ce fichier (mode d'emploi)
   RAPPORT.md                       résultats, observations et remarques
   run_all.ps1                      point d'entrée unique (modèles locaux)
